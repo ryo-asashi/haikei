@@ -10,8 +10,8 @@
 <script src="deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><meta property="og:title" content="Modeling Background Distributions via Low-Dimensional Marginals">
-<meta name="description" content="Generates multivariate synthetic background datasets that consistently preserve low-dimensional (1D and 2D) marginal distributions for model interpretation, risk management, and distribution visualization. Implements smoothed bootstrap and empirical beta copula methods for mixed numeric and categorical tabular data, along with an independent-resampling baseline and marginal diagnostic utilities.">
-<meta property="og:description" content="Generates multivariate synthetic background datasets that consistently preserve low-dimensional (1D and 2D) marginal distributions for model interpretation, risk management, and distribution visualization. Implements smoothed bootstrap and empirical beta copula methods for mixed numeric and categorical tabular data, along with an independent-resampling baseline and marginal diagnostic utilities.">
+<meta name="description" content="Generates multivariate synthetic background datasets that consistently preserve low-dimensional (univariate and bivariate) marginal distributions. Implements smoothed bootstrap and empirical beta copula methods for mixed numeric and categorical tabular data, along with a marginal resampling baseline and diagnostic utilities.">
+<meta property="og:description" content="Generates multivariate synthetic background datasets that consistently preserve low-dimensional (univariate and bivariate) marginal distributions. Implements smoothed bootstrap and empirical beta copula methods for mixed numeric and categorical tabular data, along with a marginal resampling baseline and diagnostic utilities.">
 <style>
 [data-bs-theme="dark"] img,
 [data-bs-theme="dark"] .contents img,
@@ -71,22 +71,21 @@ img {
 </h1></div>
 <!-- badges: start -->
 
-<p><strong>haikei</strong> (<em>背景</em>, “background”) generates multivariate synthetic background datasets that consistently preserve low-dimensional (1D and 2D) marginal distributions for model interpretation, risk management, and distribution visualization.</p>
+<!-- badges: end -->
+<p><strong>haikei</strong> (背景, “background”) generates multivariate synthetic background datasets that consistently preserve low-dimensional (1D and 2D) marginal distributions for model interpretation, risk management, and distribution visualization.</p>
 <div class="section level2">
 <h2 id="overview">Overview<a class="anchor" aria-label="anchor" href="#overview"></a>
 </h2>
 <p>In additive and functional-decomposition model explanations, evaluating main effects, two-way interactions, and centering constraints requires reliable estimates of 1D and 2D marginal distributions. <strong>haikei</strong> resamples observed feature vectors as a whole and applies localized numeric perturbations:</p>
 <ul>
 <li>
-<strong><code><a href="reference/make_smoothed.html">make_smoothed()</a></code></strong>: Smoothed bootstrap with 1D or 2D-oriented bandwidth rules, optional variance-preserving shrinkage, and Gaussian or Epanechnikov kernels.</li>
+<strong><code><a href="reference/sample_smoothed.html">sample_smoothed()</a></code></strong>: Smoothed bootstrap with 1D or 2D-oriented bandwidth rules, optional variance-preserving shrinkage, and Gaussian or Epanechnikov kernels.</li>
 <li>
-<strong><code><a href="reference/make_copula.html">make_copula()</a></code></strong>: Empirical beta copula sampling (Segers, Sibuya, &amp; Tsukahara, 2017) with configurable tie handling and fast C++ empirical quantile interpolation.</li>
+<strong><code><a href="reference/sample_copula.html">sample_copula()</a></code></strong>: Empirical beta copula sampling (Segers, Sibuya, &amp; Tsukahara, 2017) with configurable tie handling and fast C++ empirical quantile interpolation.</li>
 <li>
-<strong><code><a href="reference/make_independent.html">make_independent()</a></code></strong>: Independent column-wise resampling as a product-of-marginals baseline.</li>
+<strong><code><a href="reference/sample_marginal.html">sample_marginal()</a></code></strong>: Column-wise marginal resampling as a product-of-marginals baseline.</li>
 <li>
-<strong><code><a href="reference/make_background.html">make_background()</a></code></strong>: Unified wrapper dispatching across <code>"smoothed"</code>, <code>"copula"</code>, and <code>"independent"</code>.</li>
-<li>
-<strong><code><a href="reference/eval_marginals.html">eval_marginals()</a></code></strong>: Diagnostic utility measuring 1D (KS, Wasserstein-1, categorical TV) and 2D (Spearman/Kendall correlation differences, binned 2D TV) marginal fidelity.</li>
+<strong><code><a href="reference/compare_marginals.html">compare_marginals()</a></code></strong>: Diagnostic utility measuring 1D (KS, Wasserstein-1, categorical TV) and 2D (Spearman/Kendall correlation differences, binned 2D TV) marginal fidelity.</li>
 </ul>
 <p>Non-numeric columns (<code>factor</code>, <code>character</code>, <code>logical</code>) are preserved directly from the resampled rows.</p>
 </div>
@@ -104,86 +103,80 @@ img {
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/ryo-asashi/haikei" class="external-link">haikei</a></span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">bg_smooth</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/make_smoothed.html">make_smoothed</a></span><span class="op">(</span></span>
+<span><span class="va">haikei_smooth</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/sample_smoothed.html">sample_smoothed</a></span><span class="op">(</span></span>
 <span>  <span class="va">iris</span>,</span>
 <span>  n <span class="op">=</span> <span class="fl">1000</span>,</span>
 <span>  bw <span class="op">=</span> <span class="st">"SJ"</span>,</span>
 <span>  seed <span class="op">=</span> <span class="fl">42</span></span>
 <span><span class="op">)</span></span>
-<span><span class="fu"><a href="reference/eval_marginals.html">eval_marginals</a></span><span class="op">(</span><span class="va">bg_smooth</span>, <span class="va">iris</span><span class="op">)</span><span class="op">$</span><span class="va">summary</span></span>
-<span><span class="co">#&gt;            mean_ks             max_ks            mean_w1         mean_tv_1d </span></span>
-<span><span class="co">#&gt;        0.089416667        0.113666667        0.047015029        0.007666667 </span></span>
-<span><span class="co">#&gt; mean_spearman_diff         mean_tv_2d          max_tv_2d </span></span>
-<span><span class="co">#&gt;        0.043270518        0.359533333        0.519000000</span></span>
+<span><span class="va">haikei_smooth</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="co">#&gt;   Sepal.Length Sepal.Width Petal.Length Petal.Width    Species</span></span>
+<span><span class="co">#&gt; 1     5.270227    3.901867     1.696544  0.23915798     setosa</span></span>
+<span><span class="co">#&gt; 2     5.756023    2.894512     3.688533  1.44027597 versicolor</span></span>
+<span><span class="co">#&gt; 3     5.795036    2.762271     4.580652  1.18468595 versicolor</span></span>
+<span><span class="co">#&gt; 4     6.697190    2.890668     5.182945  2.14136569  virginica</span></span>
+<span><span class="co">#&gt; 5     5.951052    2.748127     4.782331  2.01975207  virginica</span></span>
+<span><span class="co">#&gt; 6     5.286280    3.661239     1.597749  0.07299925     setosa</span></span>
+<span><span class="va">haikei_smooth</span> <span class="op">|&gt;</span> <span class="fu"><a href="reference/compare_marginals.html">compare_marginals</a></span><span class="op">(</span><span class="va">iris</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="co">#&gt;   order   metric  n       mean    median       min      max</span></span>
+<span><span class="co">#&gt; 1     1       ks  4  0.0894200 0.0893300  0.065330 0.113700</span></span>
+<span><span class="co">#&gt; 2     1     mean  4 -0.0006985 0.0003676 -0.013470 0.009941</span></span>
+<span><span class="co">#&gt; 3     1       sd  4  0.0007251 0.0024250 -0.008888 0.006938</span></span>
+<span><span class="co">#&gt; 4     1       tv  1  0.0076670 0.0076670  0.007667 0.007667</span></span>
+<span><span class="co">#&gt; 5     1       w1  4  0.0470200 0.0436700  0.035880 0.064830</span></span>
+<span><span class="co">#&gt; 6     2  kendall  6  0.0544200 0.0551900  0.020320 0.090680</span></span>
+<span><span class="co">#&gt; 7     2 spearman  6  0.0432700 0.0499700  0.016380 0.060360</span></span>
+<span><span class="co">#&gt; 8     2       tv 10  0.3595000 0.4085000  0.180300 0.519000</span></span>
 <span></span>
-<span><span class="va">bg_copula</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/make_copula.html">make_copula</a></span><span class="op">(</span></span>
+<span><span class="va">haikei_copula</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/sample_copula.html">sample_copula</a></span><span class="op">(</span></span>
 <span>  <span class="va">iris</span>,</span>
 <span>  n <span class="op">=</span> <span class="fl">1000</span>,</span>
 <span>  seed <span class="op">=</span> <span class="fl">42</span></span>
 <span><span class="op">)</span></span>
-<span><span class="fu"><a href="reference/eval_marginals.html">eval_marginals</a></span><span class="op">(</span><span class="va">bg_copula</span>, <span class="va">iris</span><span class="op">)</span><span class="op">$</span><span class="va">summary</span></span>
-<span><span class="co">#&gt;            mean_ks             max_ks            mean_w1         mean_tv_1d </span></span>
-<span><span class="co">#&gt;        0.023750000        0.028666667        0.018867174        0.007666667 </span></span>
-<span><span class="co">#&gt; mean_spearman_diff         mean_tv_2d          max_tv_2d </span></span>
-<span><span class="co">#&gt;        0.024130288        0.217433333        0.359666667</span></span>
+<span><span class="va">haikei_copula</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="co">#&gt;   Sepal.Length Sepal.Width Petal.Length Petal.Width    Species</span></span>
+<span><span class="co">#&gt; 1     5.100000    3.515718     1.500000         0.2     setosa</span></span>
+<span><span class="co">#&gt; 2     5.500000    2.900000     3.803803         1.3 versicolor</span></span>
+<span><span class="co">#&gt; 3     6.000000    2.800000     4.500000         1.3 versicolor</span></span>
+<span><span class="co">#&gt; 4     6.700000    3.000000     5.100000         2.3  virginica</span></span>
+<span><span class="co">#&gt; 5     5.437182    2.800000     5.100000         1.9  virginica</span></span>
+<span><span class="co">#&gt; 6     5.400000    3.600000     1.500000         0.2     setosa</span></span>
+<span><span class="va">haikei_copula</span> <span class="op">|&gt;</span> <span class="fu"><a href="reference/compare_marginals.html">compare_marginals</a></span><span class="op">(</span><span class="va">iris</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="co">#&gt;   order   metric  n      mean    median       min      max</span></span>
+<span><span class="co">#&gt; 1     1       ks  4  0.023750  0.024170  0.018000 0.028670</span></span>
+<span><span class="co">#&gt; 2     1     mean  4 -0.002740 -0.006448 -0.014780 0.016710</span></span>
+<span><span class="co">#&gt; 3     1       sd  4 -0.003760 -0.002569 -0.012800 0.002897</span></span>
+<span><span class="co">#&gt; 4     1       tv  1  0.007667  0.007667  0.007667 0.007667</span></span>
+<span><span class="co">#&gt; 5     1       w1  4  0.018870  0.020280  0.008374 0.026530</span></span>
+<span><span class="co">#&gt; 6     2  kendall  6  0.024520  0.025710  0.006102 0.042700</span></span>
+<span><span class="co">#&gt; 7     2 spearman  6  0.024130  0.023720  0.002554 0.045860</span></span>
+<span><span class="co">#&gt; 8     2       tv 10  0.217400  0.263300  0.066000 0.359700</span></span>
 <span></span>
-<span><span class="va">bg_indep</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/make_independent.html">make_independent</a></span><span class="op">(</span></span>
+<span><span class="va">haikei_marginal</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/sample_marginal.html">sample_marginal</a></span><span class="op">(</span></span>
 <span>  <span class="va">iris</span>,</span>
 <span>  n <span class="op">=</span> <span class="fl">1000</span>,</span>
 <span>  seed <span class="op">=</span> <span class="fl">42</span></span>
 <span><span class="op">)</span></span>
-<span><span class="fu"><a href="reference/eval_marginals.html">eval_marginals</a></span><span class="op">(</span><span class="va">bg_indep</span>, <span class="va">iris</span><span class="op">)</span><span class="op">$</span><span class="va">summary</span></span>
-<span><span class="co">#&gt;            mean_ks             max_ks            mean_w1         mean_tv_1d </span></span>
-<span><span class="co">#&gt;         0.01700000         0.02100000         0.02545833         0.02733333 </span></span>
-<span><span class="co">#&gt; mean_spearman_diff         mean_tv_2d          max_tv_2d </span></span>
-<span><span class="co">#&gt;         0.60197770         0.56776667         0.70933333</span></span></code></pre></div>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ggplot2.tidyverse.org" class="external-link">ggplot2</a></span><span class="op">)</span></span>
-<span><span class="co">#&gt; Warning: package 'ggplot2' was built under R version 4.5.3</span></span>
-<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/ryo-asashi/colortheme" class="external-link">colortheme</a></span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">datasets</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
-<span>  Original    <span class="op">=</span> <span class="va">iris</span>,</span>
-<span>  Smoothed    <span class="op">=</span> <span class="va">bg_smooth</span>,</span>
-<span>  Copula      <span class="op">=</span> <span class="va">bg_copula</span>,</span>
-<span>  Independent <span class="op">=</span> <span class="va">bg_indep</span></span>
-<span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">num_cols</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">iris</span><span class="op">)</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">4</span><span class="op">]</span></span>
-<span><span class="va">df_1d</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">rbind</span>, <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">datasets</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">m</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="va">d</span> <span class="op">&lt;-</span> <span class="va">datasets</span><span class="op">[[</span><span class="va">m</span><span class="op">]</span><span class="op">]</span><span class="op">[</span><span class="va">num_cols</span><span class="op">]</span></span>
-<span>  <span class="va">out</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/stack.html" class="external-link">stack</a></span><span class="op">(</span><span class="va">d</span><span class="op">)</span></span>
-<span>  <span class="va">out</span><span class="op">$</span><span class="va">method</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">m</span>, levels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">datasets</span><span class="op">)</span><span class="op">)</span></span>
-<span>  <span class="va">out</span></span>
-<span><span class="op">}</span><span class="op">)</span><span class="op">)</span></span>
-<span></span>
-<span><span class="fu">ggplot</span><span class="op">(</span><span class="va">df_1d</span>, <span class="fu">aes</span><span class="op">(</span>x <span class="op">=</span> <span class="va">values</span>, color <span class="op">=</span> <span class="va">method</span>, linetype <span class="op">=</span> <span class="va">method</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">geom_density</span><span class="op">(</span>linewidth <span class="op">=</span> <span class="fl">0.75</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">facet_wrap</span><span class="op">(</span><span class="op">~</span> <span class="va">ind</span>, scales <span class="op">=</span> <span class="st">"free"</span>, nrow <span class="op">=</span> <span class="fl">2</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">scale_color_theme</span><span class="op">(</span><span class="st">"ukiyoe"</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">theme_minimal</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">theme</span><span class="op">(</span>legend.position <span class="op">=</span> <span class="st">"bottom"</span><span class="op">)</span></span></code></pre></div>
-<p><img src="reference/figures/README-panels-1.png" width="100%"></p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span></span>
-<span><span class="va">df_2d</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">rbind</span>, <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">datasets</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">m</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="va">d</span> <span class="op">&lt;-</span> <span class="va">datasets</span><span class="op">[[</span><span class="va">m</span><span class="op">]</span><span class="op">]</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
-<span>    method       <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">m</span>, levels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">datasets</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>    Petal.Length <span class="op">=</span> <span class="va">d</span><span class="op">$</span><span class="va">Petal.Length</span>,</span>
-<span>    Petal.Width  <span class="op">=</span> <span class="va">d</span><span class="op">$</span><span class="va">Petal.Width</span>,</span>
-<span>    Species      <span class="op">=</span> <span class="va">d</span><span class="op">$</span><span class="va">Species</span></span>
-<span>  <span class="op">)</span></span>
-<span><span class="op">}</span><span class="op">)</span><span class="op">)</span></span>
-<span></span>
-<span><span class="fu">ggplot</span><span class="op">(</span><span class="va">df_2d</span>, <span class="fu">aes</span><span class="op">(</span>x <span class="op">=</span> <span class="va">Petal.Length</span>, y <span class="op">=</span> <span class="va">Petal.Width</span>, color <span class="op">=</span> <span class="va">Species</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">geom_point</span><span class="op">(</span>alpha <span class="op">=</span> <span class="fl">0.45</span>, size <span class="op">=</span> <span class="fl">1.2</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">geom_density_2d</span><span class="op">(</span>color <span class="op">=</span> <span class="st">"grey30"</span>, linewidth <span class="op">=</span> <span class="fl">0.3</span>, bins <span class="op">=</span> <span class="fl">6</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">facet_wrap</span><span class="op">(</span><span class="op">~</span> <span class="va">method</span>, nrow <span class="op">=</span> <span class="fl">2</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">scale_color_theme</span><span class="op">(</span><span class="st">"ukiyoe"</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">theme_minimal</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">theme</span><span class="op">(</span>legend.position <span class="op">=</span> <span class="st">"bottom"</span><span class="op">)</span></span></code></pre></div>
-<p><img src="reference/figures/README-panels-2.png" width="100%"></p>
+<span><span class="va">haikei_marginal</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="co">#&gt;   Sepal.Length Sepal.Width Petal.Length Petal.Width    Species</span></span>
+<span><span class="co">#&gt; 1          5.3         3.9          5.2         2.1 versicolor</span></span>
+<span><span class="co">#&gt; 2          5.6         2.8          1.5         0.2 versicolor</span></span>
+<span><span class="co">#&gt; 3          6.1         3.0          1.4         0.1     setosa</span></span>
+<span><span class="co">#&gt; 4          6.7         2.7          4.0         1.6     setosa</span></span>
+<span><span class="co">#&gt; 5          5.6         3.1          4.2         1.5     setosa</span></span>
+<span><span class="co">#&gt; 6          5.3         3.0          1.6         1.2     setosa</span></span>
+<span><span class="va">haikei_marginal</span> <span class="op">|&gt;</span> <span class="fu"><a href="reference/compare_marginals.html">compare_marginals</a></span><span class="op">(</span><span class="va">iris</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="co">#&gt;   order   metric  n      mean    median       min       max</span></span>
+<span><span class="co">#&gt; 1     1       ks  4  0.017000  0.017330  0.012330 0.0210000</span></span>
+<span><span class="co">#&gt; 2     1     mean  4 -0.001125 -0.002633 -0.024630 0.0254000</span></span>
+<span><span class="co">#&gt; 3     1       sd  4 -0.009172 -0.008170 -0.021110 0.0007641</span></span>
+<span><span class="co">#&gt; 4     1       tv  1  0.027330  0.027330  0.027330 0.0273300</span></span>
+<span><span class="co">#&gt; 5     1       w1  4  0.025460  0.022720  0.008933 0.0474700</span></span>
+<span><span class="co">#&gt; 6     2  kendall  6  0.456000  0.433300  0.084480 0.8886000</span></span>
+<span><span class="co">#&gt; 7     2 spearman  6  0.602000  0.589700  0.177200 1.0540000</span></span>
+<span><span class="co">#&gt; 8     2       tv 10  0.567800  0.598200  0.301000 0.7093000</span></span></code></pre></div>
+<div class="sourceCode" id="cb3"><pre class="sourceCode R"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a><span class="co">#&gt; Warning: package 'ggplot2' was built under R version 4.5.3</span></span></code></pre></div>
+<p><img src="reference/figures/README-panels-1.png" width="100%"><img src="reference/figures/README-panels-2.png" width="100%"></p>
 </div>
 </div>
   </main><aside class="col-md-3"><div class="links">

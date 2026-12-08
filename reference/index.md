@@ -2,13 +2,11 @@
 
 ## Generate Synthetic Dataset
 
-- [`make_background()`](https://ryo-asashi.github.io/haikei/reference/make_background.md)
-  : Unified Interface for Generating Background Distributions
-- [`make_smoothed()`](https://ryo-asashi.github.io/haikei/reference/make_smoothed.md)
+- [`sample_smoothed()`](https://ryo-asashi.github.io/haikei/reference/sample_smoothed.md)
   : Generate Synthetic Background Data via Smoothed Bootstrap
-- [`make_copula()`](https://ryo-asashi.github.io/haikei/reference/make_copula.md)
+- [`sample_copula()`](https://ryo-asashi.github.io/haikei/reference/sample_copula.md)
   : Generate Synthetic Background Data via Empirical Beta Copula
-- [`make_independent()`](https://ryo-asashi.github.io/haikei/reference/make_independent.md)
-  : Generate Synthetic Data by Independent Column-Wise Resampling
-- [`eval_marginals()`](https://ryo-asashi.github.io/haikei/reference/eval_marginals.md)
-  : Evaluate 1D and 2D Marginal Fidelity
+- [`sample_marginal()`](https://ryo-asashi.github.io/haikei/reference/sample_marginal.md)
+  : Generate Synthetic Background Data via Marginal Resampling
+- [`compare_marginals()`](https://ryo-asashi.github.io/haikei/reference/compare_marginals.md)
+  : Compare Low-Dimensional Marginal Distributions

@@ -1,11 +1,10 @@
 # haikei: Modeling Background Distributions via Low-Dimensional Marginals
 
 Generates multivariate synthetic background datasets that consistently
-preserve low-dimensional (1D and 2D) marginal distributions for model
-interpretation, risk management, and distribution visualization.
-Implements smoothed bootstrap and empirical beta copula methods for
-mixed numeric and categorical tabular data, along with an
-independent-resampling baseline and marginal diagnostic utilities.
+preserve low-dimensional (univariate and bivariate) marginal
+distributions. Implements smoothed bootstrap and empirical beta copula
+methods for mixed numeric and categorical tabular data, along with a
+marginal resampling baseline and diagnostic utilities.
 
 ## See also
 

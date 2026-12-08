@@ -4,13 +4,12 @@
 <url><loc>https://ryo-asashi.github.io/haikei/LICENSE.html</loc></url>
 <url><loc>https://ryo-asashi.github.io/haikei/authors.html</loc></url>
 <url><loc>https://ryo-asashi.github.io/haikei/index.html</loc></url>
-<url><loc>https://ryo-asashi.github.io/haikei/reference/eval_marginals.html</loc></url>
+<url><loc>https://ryo-asashi.github.io/haikei/reference/compare_marginals.html</loc></url>
 <url><loc>https://ryo-asashi.github.io/haikei/reference/haikei-package.html</loc></url>
 <url><loc>https://ryo-asashi.github.io/haikei/reference/index.html</loc></url>
-<url><loc>https://ryo-asashi.github.io/haikei/reference/make_background.html</loc></url>
-<url><loc>https://ryo-asashi.github.io/haikei/reference/make_copula.html</loc></url>
-<url><loc>https://ryo-asashi.github.io/haikei/reference/make_independent.html</loc></url>
-<url><loc>https://ryo-asashi.github.io/haikei/reference/make_smoothed.html</loc></url>
 <url><loc>https://ryo-asashi.github.io/haikei/reference/quantile_interp_cpp.html</loc></url>
+<url><loc>https://ryo-asashi.github.io/haikei/reference/sample_copula.html</loc></url>
+<url><loc>https://ryo-asashi.github.io/haikei/reference/sample_marginal.html</loc></url>
+<url><loc>https://ryo-asashi.github.io/haikei/reference/sample_smoothed.html</loc></url>
 </urlset>
 
