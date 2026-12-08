@@ -8,6 +8,15 @@
 \description{
 Generates multivariate synthetic background datasets that consistently preserve low-dimensional (1D and 2D) marginal distributions for model interpretation, risk management, and distribution visualization. Implements smoothed bootstrap and empirical beta copula methods for mixed numeric and categorical tabular data, along with an independent-resampling baseline and marginal diagnostic utilities.
 }
+\seealso{
+Useful links:
+\itemize{
+  \item \url{https://github.com/ryo-asashi/haikei}
+  \item \url{https://ryo-asashi.github.io/haikei/}
+  \item Report bugs at \url{https://github.com/ryo-asashi/haikei/issues}
+}
+
+}
 \author{
 \strong{Maintainer}: Ryoichi Asashiba \email{ryoichi.asashiba@gmail.com} (\href{https://orcid.org/0009-0001-9532-7000}{ORCID})
 
