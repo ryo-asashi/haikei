@@ -1,0 +1,116 @@
+---
+output: github_document
+---
+
+<!-- README.md is generated from README.Rmd. Please edit that file -->
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.path = "man/figures/README-",
+  out.width = "100%"
+)
+```
+
+# haikei
+
+<!-- badges: start -->
+[![Lifecycle: experimental](https://img.shields.io/badge/lifecycle-experimental-orange.svg)](https://lifecycle.r-lib.org/articles/stages.html#experimental)
+<!-- badges: end -->
+
+**haikei** (*背景*, "background") generates multivariate synthetic background datasets that consistently preserve low-dimensional (1D and 2D) marginal distributions for model interpretation, risk management, and distribution visualization.
+
+## Overview
+
+In additive and functional-decomposition model explanations, evaluating main effects, two-way interactions, and centering constraints requires reliable estimates of 1D and 2D marginal distributions. **haikei** resamples observed feature vectors as a whole and applies localized numeric perturbations:
+
+- **`make_smoothed()`**: Smoothed bootstrap with 1D or 2D-oriented bandwidth rules, optional variance-preserving shrinkage, and Gaussian or Epanechnikov kernels.
+- **`make_copula()`**: Empirical beta copula sampling (Segers, Sibuya, & Tsukahara, 2017) with configurable tie handling and fast C++ empirical quantile interpolation.
+- **`make_independent()`**: Independent column-wise resampling as a product-of-marginals baseline.
+- **`make_background()`**: Unified wrapper dispatching across `"smoothed"`, `"copula"`, and `"independent"`.
+- **`eval_marginals()`**: Diagnostic utility measuring 1D (KS, Wasserstein-1, categorical TV) and 2D (Spearman/Kendall correlation differences, binned 2D TV) marginal fidelity.
+
+Non-numeric columns (`factor`, `character`, `logical`) are preserved directly from the resampled rows.
+
+## Installation
+
+You can install the development version of **haikei** from [GitHub](https://github.com/ryo-asashi/haikei) with:
+
+```{r, eval = FALSE}
+# install.packages("pak")
+pak::pak("ryo-asashi/haikei")
+```
+
+## Example
+
+```{r example}
+library(haikei)
+
+bg_smooth <- make_smoothed(
+  iris,
+  n = 1000,
+  bw = "SJ",
+  seed = 42
+)
+eval_marginals(bg_smooth, iris)$summary
+
+bg_copula <- make_copula(
+  iris,
+  n = 1000,
+  seed = 42
+)
+eval_marginals(bg_copula, iris)$summary
+
+bg_indep <- make_independent(
+  iris,
+  n = 1000,
+  seed = 42
+)
+eval_marginals(bg_indep, iris)$summary
+```
+
+```{r panels, fig.width=7, fig.height=7}
+library(ggplot2)
+library(colortheme)
+
+datasets <- list(
+  Original    = iris,
+  Smoothed    = bg_smooth,
+  Copula      = bg_copula,
+  Independent = bg_indep
+)
+
+num_cols <- names(iris)[1:4]
+df_1d <- do.call(rbind, lapply(names(datasets), function(m) {
+  d <- datasets[[m]][num_cols]
+  out <- stack(d)
+  out$method <- factor(m, levels = names(datasets))
+  out
+}))
+
+ggplot(df_1d, aes(x = values, color = method, linetype = method)) +
+  geom_density(linewidth = 0.75) +
+  facet_wrap(~ ind, scales = "free", nrow = 2) +
+  scale_color_theme("ukiyoe") +
+  theme_minimal() +
+  theme(legend.position = "bottom")
+
+df_2d <- do.call(rbind, lapply(names(datasets), function(m) {
+  d <- datasets[[m]]
+  data.frame(
+    method       = factor(m, levels = names(datasets)),
+    Petal.Length = d$Petal.Length,
+    Petal.Width  = d$Petal.Width,
+    Species      = d$Species
+  )
+}))
+
+ggplot(df_2d, aes(x = Petal.Length, y = Petal.Width, color = Species)) +
+  geom_point(alpha = 0.45, size = 1.2) +
+  geom_density_2d(color = "grey30", linewidth = 0.3, bins = 6) +
+  facet_wrap(~ method, nrow = 2) +
+  scale_color_theme("ukiyoe") +
+  theme_minimal() +
+  theme(legend.position = "bottom")
+```
