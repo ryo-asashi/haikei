@@ -6,7 +6,7 @@ Authors@R: c(
            role = c("aut", "cre"), comment = c(ORCID = "0009-0001-9532-7000"))
     )
 Description:
-  Generates multivariate synthetic background datasets that consistently preserve low-dimensional (1D and 2D) marginal distributions for model interpretation, risk management, and distribution visualization. Implements smoothed bootstrap and empirical beta copula methods for mixed numeric and categorical tabular data, along with an independent-resampling baseline and marginal diagnostic utilities.
+  Generates multivariate synthetic background datasets that consistently preserve low-dimensional (univariate and bivariate) marginal distributions. Implements smoothed bootstrap and empirical beta copula methods for mixed numeric and categorical tabular data, along with a marginal resampling baseline and diagnostic utilities.
 License: MIT + file LICENSE
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)

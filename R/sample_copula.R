@@ -1,7 +1,9 @@
+# R/sample_copula.R
+
 #' Generate Synthetic Background Data via Empirical Beta Copula
 #'
 #' @description
-#' `make_copula()` generates synthetic multivariate observations using the
+#' `sample_copula()` generates synthetic multivariate observations using the
 #' empirical beta copula (Segers, Sibuya, & Tsukahara, 2017) for numeric
 #' variables while keeping non-numeric (categorical) variables unchanged on
 #' resampled rows.
@@ -16,23 +18,21 @@
 #' preserving each univariate marginal distribution without requiring bandwidth
 #' selection.
 #'
-#' @inheritParams make_smoothed
+#' @inheritParams sample_smoothed
 #' @param ties.method a character string passed to [base::rank()] specifying how tied numeric values are handled: `"random"` (default), `"average"`, `"min"`, or `"max"`.
 #' @param quantile.type an integer specifying the empirical quantile interpolation rule: `7L` (default, standard R linear interpolation) or `4L` (linear interpolation of the empirical CDF).
 #'
-#' @return `make_copula()` returns an object of the same class as `data` (`data.frame` or `matrix`) with `n` rows and the same column names and factor levels.
+#' @return `sample_copula()` returns an object of the same class as `data` (`data.frame` or `matrix`) with `n` rows and the same column names and factor levels.
 #'
 #' @references
 #' Segers, J., Sibuya, M., & Tsukahara, H. (2017). The empirical beta copula. *Journal of Multivariate Analysis*, 155, 35–51.
 #'
-#' @seealso [make_background()]
-#'
 #' @examples
-#' synth <- make_copula(iris, n = 200, seed = 42)
-#' head(synth)
+#' haikei <- sample_copula(iris, n = 300)
+#' head(haikei)
 #' @export
 #'
-make_copula <- function(
+sample_copula <- function(
   data,
   n = nrow(data),
   weights = NULL,
@@ -47,7 +47,7 @@ make_copula <- function(
 
   quantile.type <- as.integer(quantile.type)
   if (!quantile.type %in% c(4L, 7L)) {
-    stop("'quantile.type' must be 7L or 4L.", call. = FALSE)
+    stop("'quantile.type' must be 7L or 4L", call. = FALSE)
   }
 
   if (!is.null(seed)) set.seed(seed)

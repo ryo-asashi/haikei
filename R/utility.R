@@ -1,4 +1,4 @@
-# Internal input validation and helper utilities
+# R/utility.R
 
 validate_data <- function(data) {
   is_mat <- is.matrix(data)

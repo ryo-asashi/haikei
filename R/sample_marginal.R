@@ -1,24 +1,24 @@
-#' Generate Synthetic Data by Independent Column-Wise Resampling
+# R/sample_marginal.R
+
+#' Generate Synthetic Background Data via Marginal Resampling
 #'
 #' @description
-#' `make_independent()` resamples each column independently from the observed data,
-#' preserving exact 1D univariate marginal distributions while removing all
+#' `sample_marginal()` resamples each column independently from the observed data,
+#' preserving exact univariate marginal distributions while removing all
 #' cross-variable dependence. It serves as an independence (product-of-marginals)
 #' baseline for benchmarking low-dimensional marginal estimators.
 #'
-#' @inheritParams make_smoothed
+#' @inheritParams sample_smoothed
 #' @param replace logical; should sampling be with replacement? Defaults to `TRUE`. If `FALSE`, `n` cannot exceed `nrow(data)`.
 #'
-#' @return `make_independent()` returns an object of the same class as `data` (`data.frame` or `matrix`) with `n` rows and the same column names and factor levels.
-#'
-#' @seealso [make_background()]
+#' @return `sample_marginal()` returns an object of the same class as `data` (`data.frame` or `matrix`) with `n` rows and the same column names and factor levels.
 #'
 #' @examples
-#' indep <- make_independent(iris, n = 150, seed = 42)
-#' head(indep)
+#' haikei <- sample_marginal(iris, n = 300)
+#' head(haikei)
 #' @export
 #'
-make_independent <- function(
+sample_marginal <- function(
   data,
   n = nrow(data),
   weights = NULL,
@@ -30,7 +30,7 @@ make_independent <- function(
   weights <- validate_weights(weights, info$n_obs)
 
   if (!isTRUE(replace) && n > info$n_obs) {
-    stop("Cannot draw n > nrow(data) observations when 'replace = FALSE'.",
+    stop("cannot draw n > nrow(data) observations when 'replace = FALSE'",
          call. = FALSE)
   }
 

@@ -16,20 +16,21 @@ knitr::opts_chunk$set(
 # haikei
 
 <!-- badges: start -->
+
 [![Lifecycle: experimental](https://img.shields.io/badge/lifecycle-experimental-orange.svg)](https://lifecycle.r-lib.org/articles/stages.html#experimental)
+
 <!-- badges: end -->
 
-**haikei** (*背景*, "background") generates multivariate synthetic background datasets that consistently preserve low-dimensional (1D and 2D) marginal distributions for model interpretation, risk management, and distribution visualization.
+**haikei** (背景, "background") generates multivariate synthetic background datasets that consistently preserve low-dimensional (1D and 2D) marginal distributions for model interpretation, risk management, and distribution visualization.
 
 ## Overview
 
 In additive and functional-decomposition model explanations, evaluating main effects, two-way interactions, and centering constraints requires reliable estimates of 1D and 2D marginal distributions. **haikei** resamples observed feature vectors as a whole and applies localized numeric perturbations:
 
-- **`make_smoothed()`**: Smoothed bootstrap with 1D or 2D-oriented bandwidth rules, optional variance-preserving shrinkage, and Gaussian or Epanechnikov kernels.
-- **`make_copula()`**: Empirical beta copula sampling (Segers, Sibuya, & Tsukahara, 2017) with configurable tie handling and fast C++ empirical quantile interpolation.
-- **`make_independent()`**: Independent column-wise resampling as a product-of-marginals baseline.
-- **`make_background()`**: Unified wrapper dispatching across `"smoothed"`, `"copula"`, and `"independent"`.
-- **`eval_marginals()`**: Diagnostic utility measuring 1D (KS, Wasserstein-1, categorical TV) and 2D (Spearman/Kendall correlation differences, binned 2D TV) marginal fidelity.
+- **`sample_smoothed()`**: Smoothed bootstrap with 1D or 2D-oriented bandwidth rules, optional variance-preserving shrinkage, and Gaussian or Epanechnikov kernels.
+- **`sample_copula()`**: Empirical beta copula sampling (Segers, Sibuya, & Tsukahara, 2017) with configurable tie handling and fast C++ empirical quantile interpolation.
+- **`sample_marginal()`**: Column-wise marginal resampling as a product-of-marginals baseline.
+- **`compare_marginals()`**: Diagnostic utility measuring 1D (KS, Wasserstein-1, categorical TV) and 2D (Spearman/Kendall correlation differences, binned 2D TV) marginal fidelity.
 
 Non-numeric columns (`factor`, `character`, `logical`) are preserved directly from the resampled rows.
 
@@ -47,38 +48,41 @@ pak::pak("ryo-asashi/haikei")
 ```{r example}
 library(haikei)
 
-bg_smooth <- make_smoothed(
+haikei_smooth <- sample_smoothed(
   iris,
   n = 1000,
   bw = "SJ",
   seed = 42
 )
-eval_marginals(bg_smooth, iris)$summary
+haikei_smooth |> head()
+haikei_smooth |> compare_marginals(iris) |> summary()
 
-bg_copula <- make_copula(
+haikei_copula <- sample_copula(
   iris,
   n = 1000,
   seed = 42
 )
-eval_marginals(bg_copula, iris)$summary
+haikei_copula |> head()
+haikei_copula |> compare_marginals(iris) |> summary()
 
-bg_indep <- make_independent(
+haikei_marginal <- sample_marginal(
   iris,
   n = 1000,
   seed = 42
 )
-eval_marginals(bg_indep, iris)$summary
+haikei_marginal |> head()
+haikei_marginal |> compare_marginals(iris) |> summary()
 ```
 
-```{r panels, fig.width=7, fig.height=7}
+```{r panels, fig.width=7, fig.height=7, echo=FALSE}
 library(ggplot2)
 library(colortheme)
 
 datasets <- list(
-  Original    = iris,
-  Smoothed    = bg_smooth,
-  Copula      = bg_copula,
-  Independent = bg_indep
+  Original = iris,
+  Smoothed = haikei_smooth,
+  Copula   = haikei_copula,
+  Marginal = haikei_marginal
 )
 
 num_cols <- names(iris)[1:4]
@@ -114,3 +118,4 @@ ggplot(df_2d, aes(x = Petal.Length, y = Petal.Width, color = Species)) +
   theme_minimal() +
   theme(legend.position = "bottom")
 ```
+
