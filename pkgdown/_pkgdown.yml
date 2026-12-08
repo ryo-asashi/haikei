@@ -23,8 +23,7 @@ template:
 reference:
   - title: "Generate Synthetic Dataset"
     contents:
-      - make_background
-      - make_smoothed
-      - make_copula
-      - make_independent
-      - eval_marginals
+      - sample_smoothed
+      - sample_copula
+      - sample_marginal
+      - compare_marginals
